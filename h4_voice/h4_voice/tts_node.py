@@ -6,6 +6,7 @@ import queue
 import re
 import pyttsx3
 import rclpy
+from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from std_msgs.msg import String
 from rcl_interfaces.msg import SetParametersResult
@@ -204,7 +205,7 @@ def main():
     node = TTSNode()
     try:
         rclpy.spin(node)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, ExternalShutdownException):
         pass
     finally:
         node.destroy_node()

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import math
 import rclpy
+from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from geometry_msgs.msg import PoseStamped, Quaternion
 from h3_msgs.srv import GetPlacePose
@@ -86,7 +87,7 @@ def main():
     node = PlaceServer()
     try:
         rclpy.spin(node)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, ExternalShutdownException):
         pass
     node.destroy_node()
     rclpy.try_shutdown()
