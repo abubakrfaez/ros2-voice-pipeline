@@ -82,7 +82,7 @@ def main():
     node = VoiceListener()
     rclpy.spin(node)
     node.destroy_node()
-    rclpy.shutdown()
+    rclpy.try_shutdown()
 
 if __name__ == '__main__':
     main()
