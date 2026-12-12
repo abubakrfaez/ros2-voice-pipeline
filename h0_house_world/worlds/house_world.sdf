@@ -185,12 +185,22 @@
       </link>
     </model>
 
-    <model name="room2_wall_north">
+    <!-- North wall of room 2 (y=+1.5), in two pieces. The gap at x in [-3.95, -3.05] is the bathroom door, 0.9 m wide -->
+    <model name="room2_wall_north_west">
       <static>true</static>
-      <pose>-3 1.5 0.5 0 0 0</pose>
+      <pose>-4.225 1.5 0.5 0 0 0</pose>
       <link name="link">
-        <collision name="col"><geometry><box><size>3 0.05 1</size></box></geometry></collision>
-        <visual name="vis"><geometry><box><size>3 0.05 1</size></box></geometry></visual>
+        <collision name="col"><geometry><box><size>0.55 0.05 1</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>0.55 0.05 1</size></box></geometry></visual>
+      </link>
+    </model>
+
+    <model name="room2_wall_north_east">
+      <static>true</static>
+      <pose>-2.275 1.5 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>1.55 0.05 1</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>1.55 0.05 1</size></box></geometry></visual>
       </link>
     </model>
 
@@ -200,6 +210,48 @@
       <link name="link">
         <collision name="col"><geometry><box><size>3 0.05 1</size></box></geometry></collision>
         <visual name="vis"><geometry><box><size>3 0.05 1</size></box></geometry></visual>
+      </link>
+    </model>
+
+    <!-- ===================== Bathroom (room 3), north of room 2 ===================== -->
+
+    <model name="bathroom_floor">
+      <static>true</static>
+      <pose>-3.5 2.5 0 0 0 0</pose>
+      <link name="floor_link">
+        <collision name="col"><geometry><box><size>2 2 0.02</size></box></geometry></collision>
+        <visual name="vis">
+          <geometry><box><size>2 2 0.02</size></box></geometry>
+          <material><ambient>0.75 0.87 0.95 1</ambient></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Bathroom walls (1 m high). Its south side is the north wall of room 2, with the door -->
+    <model name="bathroom_wall_west">
+      <static>true</static>
+      <pose>-4.5 2.5 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.05 2 1</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>0.05 2 1</size></box></geometry></visual>
+      </link>
+    </model>
+
+    <model name="bathroom_wall_north">
+      <static>true</static>
+      <pose>-3.5 3.5 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>2 0.05 1</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>2 0.05 1</size></box></geometry></visual>
+      </link>
+    </model>
+
+    <model name="bathroom_wall_east">
+      <static>true</static>
+      <pose>-2.5 2.5 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.05 2 1</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>0.05 2 1</size></box></geometry></visual>
       </link>
     </model>
 

@@ -10,6 +10,8 @@
 # mishears short words.
 #
 #   run_voice_demo.sh                    free use, until Ctrl+C
+#   run_voice_demo.sh --sim              the same, with the house simulator in place of the
+#                                        stand-in server: a robot moves in a window
 #   run_voice_demo.sh --trial            counted trial: shows the commands one at a
 #                                        time and reports how many were carried out
 #   run_voice_demo.sh --trial --record   the same, and records the microphone
@@ -23,15 +25,21 @@ set -eo pipefail
 
 MODE=demo
 RECORD=no
+SIM=no
 for arg in "$@"; do
     case "$arg" in
         --trial) MODE=trial ;;
         --record) RECORD=yes ;;
-        *) echo "Usage: run_voice_demo.sh [--trial [--record]]"; exit 2 ;;
+        --sim) SIM=yes ;;
+        *) echo "Usage: run_voice_demo.sh [--sim | --trial [--record]]"; exit 2 ;;
     esac
 done
 if [ "$RECORD" = yes ] && [ "$MODE" != trial ]; then
     echo "--record only works together with --trial."
+    exit 2
+fi
+if [ "$SIM" = yes ] && [ "$MODE" = trial ]; then
+    echo "--sim does not work together with --trial."
     exit 2
 fi
 
@@ -65,7 +73,7 @@ fi
 
 # The commands to listen for: the objects of the scripted vision node and the places of places.yaml.
 VOCABULARY="find cup, find bottle, find person, find chair, find book, find tv, find remote"
-VOCABULARY="$VOCABULARY, go to kitchen, go to living room, go to charging station"
+VOCABULARY="$VOCABULARY, go to kitchen, go to living room, go to bathroom, go to charging station"
 
 if [ "$MODE" = trial ]; then
     LOGS="$WS/voice_trials/$(date +%Y%m%d_%H%M%S)"
@@ -80,9 +88,15 @@ P2=$!
 setsid ros2 run h3_place_server place_server_node --ros-args \
     --params-file "$HERE/../h3_place_server/config/places.yaml" > "$LOGS/place_server.log" 2>&1 &
 P3=$!
-setsid python3 "$HERE/fake_nav_server.py" > "$LOGS/fake_nav_server.log" 2>&1 &
+if [ "$SIM" = yes ]; then
+    setsid ros2 run h5_house_sim house_sim --ros-args \
+        -p places_file:="$HERE/../h3_place_server/config/places.yaml" > "$LOGS/house_sim.log" 2>&1 &
+else
+    setsid python3 "$HERE/fake_nav_server.py" > "$LOGS/fake_nav_server.log" 2>&1 &
+fi
 P4=$!
 P5=""
+P6=""
 if [ "$RECORD" = yes ]; then
     if command -v parecord > /dev/null; then
         date +%s.%N > "$LOGS/recording_started_at.txt"
@@ -94,7 +108,7 @@ if [ "$RECORD" = yes ]; then
 fi
 # Each command runs in its own process group (setsid), so stopping the group
 # also stops the nodes that ros2 launch and ros2 run started.
-trap 'kill -TERM -- -$P1 -$P2 -$P3 -$P4 ${P5:+-$P5} 2>/dev/null; wait 2>/dev/null; echo; echo "stopped. node logs: $LOGS"' EXIT
+trap 'kill -TERM -- -$P1 -$P2 -$P3 -$P4 ${P5:+-$P5} ${P6:+-$P6} 2>/dev/null; wait 2>/dev/null; echo; echo "stopped. node logs: $LOGS"' EXIT
 
 echo "Loading the speech model..."
 for _ in $(seq 1 60); do
@@ -111,7 +125,14 @@ if [ "$MODE" = trial ]; then
 fi
 echo 'Listening. Say "find cup" or "go to kitchen". Ctrl+C stops.'
 echo "Objects: cup, bottle, person, chair, book, tv, remote."
-echo "Places: kitchen, living room, charging station."
+echo "Places: kitchen, living room, bathroom, charging station."
 echo "Only these commands are listened for, so other speech may be heard as one of them."
+if [ "$SIM" = yes ]; then
+    echo "Navigation is the house simulator: the robot moves in its window. Closing the window ends the demo."
+    setsid python3 "$HERE/watch_events.py" &
+    P6=$!
+    wait "$P4" || { echo "The simulator ended with an error:"; tail -n 5 "$LOGS/house_sim.log"; }
+    exit 0
+fi
 echo "Navigation is a stand-in server: goals succeed after 3 s and no robot moves."
 python3 "$HERE/watch_events.py"

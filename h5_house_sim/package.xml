@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>h5_house_sim</name>
+  <version>0.0.1</version>
+  <description>A view of the house from above with a simulated robot that answers the navigate_to_pose action.</description>
+  <maintainer email="77500170+abubakrfaez@users.noreply.github.com">Abubakr Faez</maintainer>
+  <license>MIT</license>
+
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>nav2_msgs</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <exec_depend>python3-matplotlib</exec_depend>
+  <exec_depend>h0_house_world</exec_depend>
+  <exec_depend>h1_mvp</exec_depend>
+  <exec_depend>h3_place_server</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>
