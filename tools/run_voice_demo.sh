@@ -9,9 +9,31 @@
 # (its vocabulary parameter). Without that limit the small model often
 # mishears short words.
 #
+#   run_voice_demo.sh                    free use, until Ctrl+C
+#   run_voice_demo.sh --trial            counted trial: shows the commands one at a
+#                                        time and reports how many were carried out
+#   run_voice_demo.sh --trial --record   the same, and records the microphone
+#
+# A trial saves its result and the node logs in voice_trials/ in the workspace,
+# outside this repository. With --record that folder also gets trial.wav.
+#
 # Needs the workspace built (colcon build), the Python packages vosk and
 # pyaudio, and the model in ~/models/vosk-model-small-en-us-0.15.
 set -eo pipefail
+
+MODE=demo
+RECORD=no
+for arg in "$@"; do
+    case "$arg" in
+        --trial) MODE=trial ;;
+        --record) RECORD=yes ;;
+        *) echo "Usage: run_voice_demo.sh [--trial [--record]]"; exit 2 ;;
+    esac
+done
+if [ "$RECORD" = yes ] && [ "$MODE" != trial ]; then
+    echo "--record only works together with --trial."
+    exit 2
+fi
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WS="$(cd "$HERE/../../.." && pwd)"   # tools -> repository -> src -> workspace
@@ -45,7 +67,12 @@ fi
 VOCABULARY="find cup, find bottle, find person, find chair, find book, find tv, find remote"
 VOCABULARY="$VOCABULARY, go to kitchen, go to living room, go to charging station"
 
-LOGS="$(mktemp -d)"
+if [ "$MODE" = trial ]; then
+    LOGS="$WS/voice_trials/$(date +%Y%m%d_%H%M%S)"
+    mkdir -p "$LOGS"
+else
+    LOGS="$(mktemp -d)"
+fi
 setsid ros2 run h4_voice asr_node --ros-args -p vocabulary:="$VOCABULARY" > "$LOGS/asr_node.log" 2>&1 &
 P1=$!
 setsid ros2 launch h1_mvp h1_mvp.launch.py > "$LOGS/launch.log" 2>&1 &
@@ -55,9 +82,19 @@ setsid ros2 run h3_place_server place_server_node --ros-args \
 P3=$!
 setsid python3 "$HERE/fake_nav_server.py" > "$LOGS/fake_nav_server.log" 2>&1 &
 P4=$!
+P5=""
+if [ "$RECORD" = yes ]; then
+    if command -v parecord > /dev/null; then
+        date +%s.%N > "$LOGS/recording_started_at.txt"
+        setsid parecord --rate=16000 --channels=1 --format=s16le --file-format=wav "$LOGS/trial.wav" &
+        P5=$!
+    else
+        echo "parecord is not installed, so the trial runs without a recording."
+    fi
+fi
 # Each command runs in its own process group (setsid), so stopping the group
 # also stops the nodes that ros2 launch and ros2 run started.
-trap 'kill -TERM -- -$P1 -$P2 -$P3 -$P4 2>/dev/null; wait 2>/dev/null; echo; echo "stopped. node logs: $LOGS"' EXIT
+trap 'kill -TERM -- -$P1 -$P2 -$P3 -$P4 ${P5:+-$P5} 2>/dev/null; wait 2>/dev/null; echo; echo "stopped. node logs: $LOGS"' EXIT
 
 echo "Loading the speech model..."
 for _ in $(seq 1 60); do
@@ -65,6 +102,13 @@ for _ in $(seq 1 60); do
     sleep 0.5
 done
 grep -E 'Microphone stream started|Failed to open microphone|Model not found|Error' "$LOGS/asr_node.log" | sed 's/^.*\]: //' || true
+if [ "$MODE" = trial ]; then
+    if [ -n "$P5" ]; then
+        echo "The microphone is recorded to $LOGS/trial.wav. The file stays on this computer."
+    fi
+    python3 "$HERE/voice_trial.py" --commands "$VOCABULARY" --out "$LOGS"
+    exit 0
+fi
 echo 'Listening. Say "find cup" or "go to kitchen". Ctrl+C stops.'
 echo "Objects: cup, bottle, person, chair, book, tv, remote."
 echo "Places: kitchen, living room, charging station."

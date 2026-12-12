@@ -110,6 +110,12 @@ Navigation is a stand-in server: goals succeed after 3 s and no robot moves.
    25.5 s  task    IDLE
 ```
 
+**Counted trial.** With `--trial` the same script shows the ten commands one at a time, gives eight seconds for each, and ends with a line such as `RESULT: 10 of 10 spoken commands were carried out`. A command counts when its task ends in a `FOUND` or `NAV_SUCCEEDED` event. The result and the node logs are saved in `voice_trials/` in the workspace. With `--record` the microphone is recorded there as well, as `trial.wav`:
+
+```bash
+bash src/ros2-voice-pipeline/tools/run_voice_demo.sh --trial
+```
+
 **By hand.** Each line runs in its own terminal, after `source install/setup.bash`:
 
 | What | Command |
@@ -141,6 +147,7 @@ Run on 12 December 2026 on Ubuntu 22.04.5, ROS 2 Humble, Python 3.10.12, Gazebo 
 | Speech model alone, synthetic commands | 72 recordings: the ten commands of the demo, "find the cup" and "go to the kitchen", each in six eSpeak NG voices. In free dictation 24 gave the right command: 5 of 48 for "find ..." and 19 of 24 for "go to ...". Limited to the ten commands, 68 or 69 did, depending on the run. A list of the single words gave 63 to 66 |
 | Speech model alone, other speech | 99 recordings that are not commands: 45 synthetic sentences and single words in two voices, and the nine ALSA samples. Limited to the ten commands, the model heard 3 of them as a command, for example "front right" as "find remote" |
 | Whole chain from sound | The 72 command recordings were played into a virtual sound device that `asr_node` recorded from, with the list of the demo script. 71 ended in a `FOUND` or `NAV_SUCCEEDED` event. The miss was "find tv" in one voice, heard as "find". With a list of the single words, 64 did. With no list, 2 of the 12 recordings of one voice did |
+| Counted trial, synthetic speech | `run_voice_demo.sh --trial`, with the ten commands played in one eSpeak NG voice into the virtual sound device, reported 10 of 10. With one command left out, two replaced by other commands and one played late, it reported 6 of 10 |
 | Speech output | `tts_node` spoke a sentence sent on `/tts/text`, and "Found cup." for `FOUND:cup` on `/task_result`. Both were confirmed by recording the sound output |
 | YOLO adapter | The sample picture `bus.jpg` of Ultralytics was published at 2 Hz. The node reported a bus (0.87), four persons (0.86 to 0.33) and a false skateboard (0.25). "find bus" and "find person" ended with `FOUND`, and "find cup" did not |
 | House world | Starts in Gazebo without a window (`gui:=false`) with its 13 models and the ground plane |
