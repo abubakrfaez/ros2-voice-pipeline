@@ -1,0 +1,210 @@
+<?xml version="1.0" ?>
+<sdf version="1.6">
+  <world name="house_world">
+
+    <!-- ✅ بلجنات Gazebo-ROS لتمكين التوبكات والخدمات -->
+    <plugin name="gazebo_ros_init" filename="libgazebo_ros_init.so"/>
+    <plugin name="gazebo_ros_factory" filename="libgazebo_ros_factory.so"/>
+    <plugin name="gazebo_ros_state" filename="libgazebo_ros_state.so"/>
+
+    <!-- إعدادات عامة -->
+    <gravity>0 0 -9.81</gravity>
+    <physics type="ode">
+      <max_step_size>0.001</max_step_size>
+      <real_time_update_rate>1000</real_time_update_rate>
+    </physics>
+    <scene>
+      <ambient>0.4 0.4 0.4 1</ambient>
+      <background>0.7 0.7 0.75 1</background>
+    </scene>
+
+    <!-- أرضية عامة + الشمس -->
+    <include><uri>model://ground_plane</uri></include>
+    <include><uri>model://sun</uri></include>
+
+    <!-- ===================== المطبخ (الغرفة 1) ===================== -->
+
+    <!-- أرضية المطبخ -->
+    <model name="kitchen_floor">
+      <static>true</static>
+      <pose>0 0 0 0 0 0</pose>
+      <link name="floor_link">
+        <collision name="col">
+          <geometry><box><size>3 3 0.02</size></box></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name="vis">
+          <geometry><box><size>3 3 0.02</size></box></geometry>
+          <material><ambient>0.7 0.95 0.7 1</ambient></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- جدار شمال المطبخ (y=+1.5) ارتفاع 1 م -->
+    <model name="kitchen_wall_north">
+      <static>true</static>
+      <pose>0 1.5 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>3 0.05 1</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>3 0.05 1</size></box></geometry>
+          <material><ambient>0.5 0.5 0.5 1</ambient></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- جدار جنوب المطبخ (y=-1.5) -->
+    <model name="kitchen_wall_south">
+      <static>true</static>
+      <pose>0 -1.5 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>3 0.05 1</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>3 0.05 1</size></box></geometry>
+          <material><ambient>0.5 0.5 0.5 1</ambient></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- جدار شرق المطبخ (x=+1.5) -->
+    <model name="kitchen_wall_east">
+      <static>true</static>
+      <pose>1.5 0 0.5 0 0 1.5708</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>3 0.05 1</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>3 0.05 1</size></box></geometry>
+          <material><ambient>0.5 0.5 0.5 1</ambient></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- الجدار المشترك مع الغرفة 2 (x=-1.5) مُقسّم لباب عرض 0.9 م عند y∈[-0.45,0.45] -->
+    <model name="shared_wall_lower">
+      <static>true</static>
+      <pose>-1.5 -0.975 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.05 1.05 1</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>0.05 1.05 1</size></box></geometry>
+          <material><ambient>0.5 0.5 0.5 1</ambient></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="shared_wall_upper">
+      <static>true</static>
+      <pose>-1.5 0.975 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.05 1.05 1</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>0.05 1.05 1</size></box></geometry>
+          <material><ambient>0.5 0.5 0.5 1</ambient></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- لافتة على الجدار الشرقي تقريبًا -->
+    <model name="wall_sign">
+      <static>true</static>
+      <pose>1.499 0.0 0.6 0 0 0</pose>
+      <link name="panel">
+        <collision name="col"><geometry><box><size>0.01 0.6 0.4</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>0.01 0.6 0.4</size></box></geometry>
+          <material><ambient>0.2 0.2 0.2 1</ambient></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- طاولة داخل المطبخ -->
+    <model name="kitchen_table">
+      <static>true</static>
+      <pose>0.9 -0.2 0 0 0 0</pose>
+      <link name="top">
+        <collision name="col">
+          <geometry><box><size>0.8 0.6 0.04</size></box></geometry>
+          <pose>0 0 0.75 0 0 0</pose>
+        </collision>
+        <visual name="vis">
+          <geometry><box><size>0.8 0.6 0.04</size></box></geometry>
+          <pose>0 0 0.75 0 0 0</pose>
+          <material><ambient>0.7 0.6 0.45 1</ambient></material>
+        </visual>
+      </link>
+      <!-- الأرجل (ارتفاع 0.75 م) -->
+      <link name="leg1"><pose>0.38 0.28 0.375 0 0 0</pose>
+        <collision name="c"><geometry><box><size>0.04 0.04 0.75</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.04 0.04 0.75</size></box></geometry></visual>
+      </link>
+      <link name="leg2"><pose>-0.38 0.28 0.375 0 0 0</pose>
+        <collision name="c"><geometry><box><size>0.04 0.04 0.75</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.04 0.04 0.75</size></box></geometry></visual>
+      </link>
+      <link name="leg3"><pose>0.38 -0.28 0.375 0 0 0</pose>
+        <collision name="c"><geometry><box><size>0.04 0.04 0.75</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.04 0.04 0.75</size></box></geometry></visual>
+      </link>
+      <link name="leg4"><pose>-0.38 -0.28 0.375 0 0 0</pose>
+        <collision name="c"><geometry><box><size>0.04 0.04 0.75</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.04 0.04 0.75</size></box></geometry></visual>
+      </link>
+    </model>
+
+    <!-- كوب على الطاولة -->
+    <model name="cup_white">
+      <static>true</static>
+      <pose>0.9 -0.45 0.79 0 0 0</pose>
+      <link name="body">
+        <collision name="col">
+          <geometry><cylinder><radius>0.035</radius><length>0.09</length></cylinder></geometry>
+        </collision>
+        <visual name="vis">
+          <geometry><cylinder><radius>0.035</radius><length>0.09</length></cylinder></geometry>
+          <material><ambient>0.95 0.95 0.95 1</ambient></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ===================== الغرفة 2 (البداية) ===================== -->
+
+    <!-- أرضية الغرفة 2 -->
+    <model name="room2_floor">
+      <static>true</static>
+      <pose>-3 0 0 0 0 0</pose>
+      <link name="floor_link">
+        <collision name="col"><geometry><box><size>3 3 0.02</size></box></geometry></collision>
+        <visual name="vis">
+          <geometry><box><size>3 3 0.02</size></box></geometry>
+          <material><ambient>0.85 0.85 0.85 1</ambient></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- جدران الغرفة 2 (ارتفاع 1 م) -->
+    <model name="room2_wall_west">
+      <static>true</static>
+      <pose>-4.5 0 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.05 3 1</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>0.05 3 1</size></box></geometry></visual>
+      </link>
+    </model>
+
+    <model name="room2_wall_north">
+      <static>true</static>
+      <pose>-3 1.5 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>3 0.05 1</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>3 0.05 1</size></box></geometry></visual>
+      </link>
+    </model>
+
+    <model name="room2_wall_south">
+      <static>true</static>
+      <pose>-3 -1.5 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>3 0.05 1</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>3 0.05 1</size></box></geometry></visual>
+      </link>
+    </model>
+
+    <!-- ملاحظة: لا robots داخل العالم. سنقوم بسباون TurtleBot3 عبر اللانشر. -->
+
+  </world>
+</sdf>
+

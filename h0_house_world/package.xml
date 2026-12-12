@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>h0_house_world</name>
+  <version>0.0.1</version>
+  <description>Simple Gazebo world with a small kitchen</description>
+  <maintainer email="you@example.com">Your Name</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <exec_depend>gazebo_ros</exec_depend>
+</package>
+

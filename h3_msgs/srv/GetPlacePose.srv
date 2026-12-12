@@ -1,0 +1,6 @@
+string name
+---
+# Response
+geometry_msgs/PoseStamped pose
+bool ok
+string message

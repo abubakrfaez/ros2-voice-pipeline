@@ -1,0 +1,16 @@
+place_server:
+  ros__parameters:
+    frame_id: "map"
+    places:
+      kitchen:
+        x: 1.20
+        y: -0.75
+        yaw_deg: 90.0
+      living_room:
+        x: -2.10
+        y: 0.30
+        yaw_deg: 0.0
+      charging_station:
+        x: 0.00
+        y: 0.00
+        yaw_deg: 180.0

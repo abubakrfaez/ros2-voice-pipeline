@@ -1,0 +1,144 @@
+<?xml version="1.0" ?>
+<sdf version="1.6">
+  <world name="house_world">
+    <include><uri>model://sun</uri></include>
+    <include><uri>model://ground_plane</uri></include>
+
+    <!-- Kitchen Room -->
+    <model name="kitchen_room">
+      <static>true</static>
+
+      <!-- Floor -->
+      <link name="floor">
+        <pose>0 0 0.01 0 0 0</pose>
+        <collision name="col">
+          <geometry><box><size>3 3 0.02</size></box></geometry>
+        </collision>
+        <visual name="vis">
+          <geometry><box><size>3 3 0.02</size></box></geometry>
+          <material>
+            <ambient>0.7 0.9 0.7 1</ambient>
+            <diffuse>0.7 0.9 0.7 1</diffuse>
+          </material>
+        </visual>
+      </link>
+
+      <!-- 4 Walls -->
+      <link name="wall_north"><pose>0 1.5 0.45 0 0 0</pose><collision name="c"><geometry><box><size>3 0.05 0.9</size></box></geometry></collision><visual name="v"><geometry><box><size>3 0.05 0.9</size></box></geometry><material><ambient>0.8 0.8 0.8 1</ambient><diffuse>0.8 0.8 0.8 1</diffuse></material></visual></link>
+      <link name="wall_south"><pose>0 -1.5 0.45 0 0 0</pose><collision name="c"><geometry><box><size>3 0.05 0.9</size></box></geometry></collision><visual name="v"><geometry><box><size>3 0.05 0.9</size></box></geometry><material><ambient>0.8 0.8 0.8 1</ambient><diffuse>0.8 0.8 0.8 1</diffuse></material></visual></link>
+      <link name="wall_east"><pose>1.5 0 0.45 0 0 0</pose><collision name="c"><geometry><box><size>0.05 3 0.9</size></box></geometry></collision><visual name="v"><geometry><box><size>0.05 3 0.9</size></box></geometry><material><ambient>0.8 0.8 0.8 1</ambient><diffuse>0.8 0.8 0.8 1</diffuse></material></visual></link>
+      <link name="wall_west"><pose>-1.5 0 0.45 0 0 0</pose><collision name="c"><geometry><box><size>0.05 3 0.9</size></box></geometry></collision><visual name="v"><geometry><box><size>0.05 3 0.9</size></box></geometry><material><ambient>0.8 0.8 0.8 1</ambient><diffuse>0.8 0.8 0.8 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- Table -->
+    <model name="table">
+      <static>true</static>
+      <pose>0.4 0 0 0 0 0</pose>
+      <link name="top"><pose>0 0 0.75 0 0 0</pose><collision name="c"><geometry><box><size>0.8 0.6 0.04</size></box></geometry></collision><visual name="v"><geometry><box><size>0.8 0.6 0.04</size></box></geometry><material><ambient>0.8 0.7 0.5 1</ambient><diffuse>0.8 0.7 0.5 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- Cup -->
+    <model name="cup">
+      <static>true</static>
+      <pose>0.4 0 0.78 0 0 0</pose>
+      <link name="body">
+        <collision name="c"><geometry><cylinder><radius>0.04</radius><length>0.1</length></cylinder></geometry></collision>
+        <visual name="v"><geometry><cylinder><radius>0.04</radius><length>0.1</length></cylinder></geometry>
+          <material><ambient>0.9 0.9 0.9 1</ambient><diffuse>0.9 0.9 0.9 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+        <!-- =========================
+         TABLE inside kitchen
+         ========================= -->
+    <model name="kitchen_table">
+      <static>true</static>
+      <!-- ضع الطاولة تقريبًا وسط المطبخ، أزحها قليلًا على محور X -->
+      <pose>0.4 0 0 0 0 0</pose>
+
+      <!-- سطح الطاولة -->
+      <link name="table_top">
+        <!-- ارتفاع السطح ~0.75 م -->
+        <pose>0 0 0.75 0 0 0</pose>
+        <collision name="col">
+          <geometry>
+            <box><size>0.8 0.6 0.04</size></box>
+          </geometry>
+        </collision>
+        <visual name="vis">
+          <geometry>
+            <box><size>0.8 0.6 0.04</size></box>
+          </geometry>
+          <material>
+            <!-- لون خشبي فاتح -->
+            <ambient>0.8 0.7 0.5 1</ambient>
+            <diffuse>0.8 0.7 0.5 1</diffuse>
+          </material>
+        </visual>
+      </link>
+
+      <!-- أطوال الأرجل ~0.72 م (من الأرض إلى تحت السطح) -->
+      <!-- رجل أمام يسار -->
+      <link name="leg_fl">
+        <pose> 0.36  0.26 0.36 0 0 0</pose>
+        <collision name="col">
+          <geometry><cylinder><radius>0.02</radius><length>0.72</length></cylinder></geometry>
+        </collision>
+        <visual name="vis">
+          <geometry><cylinder><radius>0.02</radius><length>0.72</length></cylinder></geometry>
+          <material><ambient>0.4 0.4 0.4 1</ambient><diffuse>0.4 0.4 0.4 1</diffuse></material>
+        </visual>
+      </link>
+
+      <!-- رجل أمام يمين -->
+      <link name="leg_fr">
+        <pose> 0.36 -0.26 0.36 0 0 0</pose>
+        <collision name="col">
+          <geometry><cylinder><radius>0.02</radius><length>0.72</length></cylinder></geometry>
+        </collision>
+        <visual name="vis">
+          <geometry><cylinder><radius>0.02</radius><length>0.72</length></cylinder></geometry>
+          <material><ambient>0.4 0.4 0.4 1</ambient><diffuse>0.4 0.4 0.4 1</diffuse></material>
+        </visual>
+      </link>
+
+      <!-- رجل خلف يسار -->
+      <link name="leg_bl">
+        <pose>-0.36  0.26 0.36 0 0 0</pose>
+        <collision name="col">
+          <geometry><cylinder><radius>0.02</radius><length>0.72</length></cylinder></geometry>
+        </collision>
+        <visual name="vis">
+          <geometry><cylinder><radius>0.02</radius><length>0.72</length></cylinder></geometry>
+          <material><ambient>0.4 0.4 0.4 1</ambient><diffuse>0.4 0.4 0.4 1</diffuse></material>
+        </visual>
+      </link>
+
+      <!-- رجل خلف يمين -->
+      <link name="leg_br">
+        <pose>-0.36 -0.26 0.36 0 0 0</pose>
+        <collision name="col">
+          <geometry><cylinder><radius>0.02</radius><length>0.72</length></cylinder></geometry>
+        </collision>
+        <visual name="vis">
+          <geometry><cylinder><radius>0.02</radius><length>0.72</length></cylinder></geometry>
+          <material><ambient>0.4 0.4 0.4 1</ambient><diffuse>0.4 0.4 0.4 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <!-- Follow sign on the north wall -->
+    <include>
+      <uri>model://follow_text</uri>
+      <!-- x=0 (منتصف الجدار)، y=1.48 (قريب من الجدار الشمالي)، z=0.60 (ارتفاع مناسب) -->
+      <!-- دوران بسيط حول محور Z إذا احتجت (yaw). 0 عادةً مناسب لأن اللوحة سمكها على محور Y -->
+      <pose>0 1.48 0.60 0 0 0</pose>
+    </include>
+    <!-- Spawn simple_bot at the kitchen center -->
+    <include>
+      <uri>model://simple_bot</uri>
+      <pose>0 0 0.05 0 0 0</pose>
+    </include>
+
+  </world>
+</sdf>
+
