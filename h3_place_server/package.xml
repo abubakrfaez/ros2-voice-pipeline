@@ -3,8 +3,8 @@
   <name>h3_place_server</name>
   <version>0.0.1</version>
   <description>Place name to PoseStamped service.</description>
-  <maintainer email="you@example.com">you</maintainer>
-  <license>Apache-2.0</license>
+  <maintainer email="77500170+abubakrfaez@users.noreply.github.com">Abubakr Faez</maintainer>
+  <license>MIT</license>
 
   <buildtool_depend>ament_python</buildtool_depend>
 

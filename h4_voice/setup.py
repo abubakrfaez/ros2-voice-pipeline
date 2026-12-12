@@ -16,8 +16,8 @@ setup(
     ],
     install_requires=['setuptools', 'pyttsx3'],
     zip_safe=True,
-    maintainer='bakr',
-    maintainer_email='bakr@todo.todo',
+    maintainer='Abubakr Faez',
+    maintainer_email='77500170+abubakrfaez@users.noreply.github.com',
     description='Voice interface nodes for ASR (speech-to-text) and TTS (text-to-speech).',
     license='MIT',
     extras_require={

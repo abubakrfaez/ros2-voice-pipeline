@@ -13,10 +13,10 @@ setup(
     ],
     install_requires=['setuptools'],
     zip_safe=True,
-    maintainer='you',
-    maintainer_email='you@example.com',
+    maintainer='Abubakr Faez',
+    maintainer_email='77500170+abubakrfaez@users.noreply.github.com',
     description='Place name -> PoseStamped service for H3 Navigation',
-    license='Apache-2.0',
+    license='MIT',
     entry_points={
         'console_scripts': [
             'place_server_node = h3_place_server.place_server_node:main',

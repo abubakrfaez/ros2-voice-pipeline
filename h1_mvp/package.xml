@@ -4,8 +4,8 @@
   <version>0.0.1</version>
   <description>H1 MVP mock: intent/task/vision nodes with String topics</description>
 
-  <maintainer email="you@example.com">you</maintainer>
-  <license>Apache-2.0</license>
+  <maintainer email="77500170+abubakrfaez@users.noreply.github.com">Abubakr Faez</maintainer>
+  <license>MIT</license>
 
   <depend>rclpy</depend>
   <depend>std_msgs</depend>

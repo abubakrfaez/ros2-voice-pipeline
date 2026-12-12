@@ -13,10 +13,10 @@ setup(
     ],
     install_requires=['setuptools'],
     zip_safe=True,
-    maintainer='bakr',
-    maintainer_email='bakr@todo.todo',
-    description='TODO: Package description',
-    license='TODO: License declaration',
+    maintainer='Abubakr Faez',
+    maintainer_email='77500170+abubakrfaez@users.noreply.github.com',
+    description='Placeholder for the Nav2 setup of the house world. No nodes yet.',
+    license='MIT',
     extras_require={
         'test': [
             'pytest',

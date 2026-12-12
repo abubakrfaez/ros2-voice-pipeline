@@ -3,8 +3,8 @@
   <name>h0_house_world</name>
   <version>0.0.1</version>
   <description>Simple Gazebo world with a small kitchen</description>
-  <maintainer email="you@example.com">Your Name</maintainer>
-  <license>Apache-2.0</license>
+  <maintainer email="77500170+abubakrfaez@users.noreply.github.com">Abubakr Faez</maintainer>
+  <license>MIT</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
   <exec_depend>gazebo_ros</exec_depend>

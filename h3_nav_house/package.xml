@@ -3,9 +3,9 @@
 <package format="3">
   <name>h3_nav_house</name>
   <version>0.0.0</version>
-  <description>TODO: Package description</description>
-  <maintainer email="bakr@todo.todo">bakr</maintainer>
-  <license>TODO: License declaration</license>
+  <description>Placeholder for the Nav2 setup of the house world. No nodes yet.</description>
+  <maintainer email="77500170+abubakrfaez@users.noreply.github.com">Abubakr Faez</maintainer>
+  <license>MIT</license>
 
   <depend>rclpy</depend>
   <depend>nav2_msgs</depend>

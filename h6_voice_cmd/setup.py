@@ -12,8 +12,8 @@ setup(
     ],
     install_requires=['setuptools'],
     zip_safe=True,
-    maintainer='you',
-    maintainer_email='you@example.com',
+    maintainer='Abubakr Faez',
+    maintainer_email='77500170+abubakrfaez@users.noreply.github.com',
     description='Simple voice command listener for TB3 manipulation',
     license='MIT',
     entry_points={
