@@ -66,6 +66,11 @@ def main():
     check('"find cup" ends with FOUND target=cup', n.wait(lambda: n.seen('FOUND target=cup'), 15))
 
     mark = len(n.log)
+    n.say('find the chair')
+    check('"find the chair" drops the article and ends with FOUND target=chair',
+          n.wait(lambda: n.seen('FOUND target=chair', mark), 15))
+
+    mark = len(n.log)
     n.say('dance')
     n.wait(lambda: False, 2.0)
     check('an unknown command produces no intent', not any(t == '/intent_slot' for t, _ in n.log[mark:]))

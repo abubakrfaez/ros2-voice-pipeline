@@ -9,6 +9,13 @@ class ASRNode(Node):
         super().__init__('asr_node')
         self.pub = self.create_publisher(String, '/asr/text', 10)
 
+        # Optional list of the only phrases to listen for, separated by commas,
+        # for example "find cup, find bottle, go to kitchen". Single words work
+        # as well. Empty means free dictation.
+        self.declare_parameter('vocabulary', '')
+        listed = str(self.get_parameter('vocabulary').value).lower().split(',')
+        phrases = [' '.join(p.split()) for p in listed if p.strip()]
+
         model_path = os.path.expanduser('~/models/vosk-model-small-en-us-0.15')
         if not os.path.exists(model_path):
             self.get_logger().error(f"Model not found at {model_path}")
@@ -16,7 +23,12 @@ class ASRNode(Node):
 
         self.get_logger().info('Loading Vosk model...')
         self.model = Model(model_path)
-        self.rec = KaldiRecognizer(self.model, 16000)
+        if phrases:
+            # "[unk]" stands for any sound that is not in the list.
+            self.rec = KaldiRecognizer(self.model, 16000, json.dumps(phrases + ['[unk]']))
+            self.get_logger().info(f'Listening only for {len(phrases)} phrases: {", ".join(phrases)}')
+        else:
+            self.rec = KaldiRecognizer(self.model, 16000)
         self.rec.SetWords(True)
         self.get_logger().info('Model loaded successfully! 🎧')
 
@@ -46,11 +58,13 @@ class ASRNode(Node):
             return
         if self.rec.AcceptWaveform(data):
             result = json.loads(self.rec.Result())
-            text = (result.get('text') or '').strip()
+            text = ' '.join(w for w in (result.get('text') or '').split() if w != '[unk]')
             if text:
                 msg = String(); msg.data = text
                 self.pub.publish(msg)
-                self.get_logger().info(f'/asr/text: "{text}"')
+                confs = [w.get('conf', 1.0) for w in result.get('result', []) if w.get('word') != '[unk]']
+                note = f' (lowest word confidence {min(confs):.2f})' if confs else ''
+                self.get_logger().info(f'/asr/text: "{text}"{note}')
         # يمكن إضافة partial لاحقًا
 
 def main():

@@ -41,7 +41,7 @@ All topics carry `std_msgs/String`. The task node also accepts `CANCEL`, `RESET`
 | `h3_msgs` | `GetPlacePose.srv`: a place name in, a `PoseStamped` out |
 | `h3_place_server` | `place_server`: answers `get_place_pose` from the places in `config/places.yaml` (kitchen, living_room, charging_station) |
 | `h3_nav_house` | Placeholder for the Nav2 setup of the house world. No nodes yet |
-| `h4_voice` | `asr_node` (microphone to text with Vosk) and `tts_node` (text to speech with pyttsx3) |
+| `h4_voice` | `asr_node` (microphone to text with Vosk, optionally limited to a list of phrases) and `tts_node` (text to speech with pyttsx3) |
 | `h6_voice_cmd` | `voice_listener`: turns the words open, close and home on `/voice_cmd`, in English or Arabic, into a gripper goal and a MoveIt planning request for a TurtleBot3 with an arm. It is separate from the pipeline above |
 | `tools/` | Test and demo scripts, described below |
 
@@ -82,9 +82,9 @@ source install/setup.bash
 bash src/ros2-voice-pipeline/tools/run_smoke_test.sh
 ```
 
-It ends with `RESULT: 9 of 9 checks passed`.
+It ends with `RESULT: 10 of 10 checks passed`.
 
-**By voice.** This starts the same nodes with the microphone node and prints what was heard, the intent and the task events. Say "find cup" or "go to kitchen", and stop it with Ctrl+C:
+**By voice.** This starts the same nodes with the microphone node and prints what was heard, the intent and the task events. The script limits the speech node to ten commands: "find" with one of the objects of the scripted vision node, and "go to" with one of the places of the place server. Say "find cup" or "go to kitchen", and stop it with Ctrl+C:
 
 ```bash
 bash src/ros2-voice-pipeline/tools/run_voice_demo.sh
@@ -94,17 +94,20 @@ Output of a run in which the two commands were played as synthetic speech:
 
 ```text
 Listening. Say "find cup" or "go to kitchen". Ctrl+C stops.
+Objects: cup, bottle, person, chair, book, tv, remote.
+Places: kitchen, living room, charging station.
+Only these commands are listened for, so other speech may be heard as one of them.
 Navigation is a stand-in server: goals succeed after 3 s and no robot moves.
-   11.9 s  heard   go to kitchen
-   11.9 s  intent  GO_TO:kitchen
-   11.9 s  task    NAV_REQUEST place=kitchen
-   11.9 s  task    NAV_STARTED place=kitchen
-   15.0 s  task    NAV_SUCCEEDED place=kitchen
-   21.9 s  heard   find person
-   21.9 s  intent  FIND_OBJECT:person
-   21.9 s  task    STARTED target=person
-   26.5 s  task    FOUND target=person source=detections
-   26.5 s  task    IDLE
+   12.5 s  heard   go to kitchen
+   12.5 s  intent  GO_TO:kitchen
+   12.5 s  task    NAV_REQUEST place=kitchen
+   12.5 s  task    NAV_STARTED place=kitchen
+   15.5 s  task    NAV_SUCCEEDED place=kitchen
+   21.5 s  heard   find cup
+   21.5 s  intent  FIND_OBJECT:cup
+   21.5 s  task    STARTED target=cup
+   25.5 s  task    FOUND target=cup source=detections
+   25.5 s  task    IDLE
 ```
 
 **By hand.** Each line runs in its own terminal, after `source install/setup.bash`:
@@ -115,6 +118,7 @@ Navigation is a stand-in server: goals succeed after 3 s and no robot moves.
 | The same, with the microphone node | `ros2 launch h1_mvp mvp_pipeline.launch.py` |
 | Speech in, speech out, intent and task | `ros2 launch h4_voice voice_stack.launch.py` |
 | Speech output only | `ros2 launch h4_voice tts.launch.py` |
+| The microphone node, limited to a list of phrases | `ros2 run h4_voice asr_node --ros-args -p vocabulary:="find cup, go to kitchen"` |
 | Place server | `ros2 run h3_place_server place_server_node --ros-args --params-file src/ros2-voice-pipeline/h3_place_server/config/places.yaml` |
 | YOLO adapter | `ros2 run h2_yolo_adapter yolo_adapter_node --ros-args -p model_path:=/path/to/yolov8n.pt -p only_publish_on_change:=false` |
 | A picture in place of a camera | `python3 src/ros2-voice-pipeline/tools/publish_image.py picture.jpg` |
@@ -132,10 +136,11 @@ Run on 12 December 2026 on Ubuntu 22.04.5, ROS 2 Humble, Python 3.10.12, Gazebo 
 | Check | Result |
 |---|---|
 | Build | `colcon build` finishes for all eight packages |
-| Typed commands, `tools/run_smoke_test.sh` | 9 of 9 checks pass: an object is found, an unknown command is ignored, an unknown place is refused, a navigation goal is sent, succeeds and is cancelled against the stand-in server, and the task node still answers afterwards |
-| Speech model alone, recorded human speech | 7 of 8 short recordings transcribed exactly. The recordings are the speaker test samples that ship with ALSA, such as "front left" |
-| Speech model alone, synthetic speech | 13 of 27 phrases transcribed exactly, with three eSpeak NG voices. "go to ..." phrases: 11 of 12. "find ..." phrases: 2 of 15 |
-| Whole chain from sound | Five synthetic spoken commands were played into a virtual sound device that `asr_node` recorded from. Three went through to the end: find person, go to kitchen, go to living room. Two were misheard: "find chair" as "find care" and "find cup" as "fine curb" |
+| Typed commands, `tools/run_smoke_test.sh` | 10 of 10 checks pass: an object is found, a leading "the" is dropped, an unknown command is ignored, an unknown place is refused, a navigation goal is sent, succeeds and is cancelled against the stand-in server, and the task node still answers afterwards |
+| Speech model alone, recorded human speech | In free dictation, 7 of 8 short recordings transcribed exactly. The recordings are the speaker test samples that ship with ALSA, such as "front left" |
+| Speech model alone, synthetic commands | 72 recordings: the ten commands of the demo, "find the cup" and "go to the kitchen", each in six eSpeak NG voices. In free dictation 24 gave the right command: 5 of 48 for "find ..." and 19 of 24 for "go to ...". Limited to the ten commands, 68 or 69 did, depending on the run. A list of the single words gave 63 to 66 |
+| Speech model alone, other speech | 99 recordings that are not commands: 45 synthetic sentences and single words in two voices, and the nine ALSA samples. Limited to the ten commands, the model heard 3 of them as a command, for example "front right" as "find remote" |
+| Whole chain from sound | The 72 command recordings were played into a virtual sound device that `asr_node` recorded from, with the list of the demo script. 71 ended in a `FOUND` or `NAV_SUCCEEDED` event. The miss was "find tv" in one voice, heard as "find". With a list of the single words, 64 did. With no list, 2 of the 12 recordings of one voice did |
 | Speech output | `tts_node` spoke a sentence sent on `/tts/text`, and "Found cup." for `FOUND:cup` on `/task_result`. Both were confirmed by recording the sound output |
 | YOLO adapter | The sample picture `bus.jpg` of Ultralytics was published at 2 Hz. The node reported a bus (0.87), four persons (0.86 to 0.33) and a false skateboard (0.25). "find bus" and "find person" ended with `FOUND`, and "find cup" did not |
 | House world | Starts in Gazebo without a window (`gui:=false`) with its 13 models and the ground plane |
@@ -145,8 +150,8 @@ Not covered by these checks: a person speaking into the microphone, a real camer
 
 ## Known limitations
 
-- **Commands.** Only `find <object>` and `go to <place>` are understood, and only at the start of the sentence. "find the cup" looks for an object called "the cup" and never finds it.
-- **Speech.** The small Vosk model runs as free dictation and often mishears short object names, as the table shows. Limiting the recogniser to the command words raised the synthetic score from 13 to 23 of 27 in an offline trial. That limit is not in the node yet. The model path is fixed in the code.
+- **Commands.** Only `find <object>` and `go to <place>` are understood, and only at the start of the sentence. A leading "the", "a" or "an" is dropped. Any other extra word becomes part of the name, so "find my cup" looks for an object called "my cup" and never finds it.
+- **Speech.** In free dictation the small Vosk model often mishears short words, as the table shows. `asr_node` therefore has a `vocabulary` parameter, a list of the only phrases to listen for, separated by commas, and `tools/run_voice_demo.sh` sets it to its ten commands. The launch files do not set it. With the list, other speech can be heard as one of the commands: "thank you very much", played as synthetic speech, came out as "find remote". The model path is fixed in the code.
 - **Detections.** The task node only looks at detections that arrive after the command. The YOLO adapter publishes only when its list changes unless `only_publish_on_change` is false, so an object already in view can be missed. Its `max_fps` parameter is declared but not applied, and its default confidence threshold of 0.10 lets weak false detections through.
 - **Speech output.** `tts_node` waits for results on `/task_result`, while the task node publishes on `/task_event`, so task events are not spoken yet. Text sent on `/tts/text` is spoken.
 - **Navigation.** Tested only against the stand-in server in `tools/`. No map of the house world is included, and `h3_nav_house` is still empty.
@@ -158,6 +163,7 @@ The first commit is the code as recovered from a backup of November 2025. The co
 
 - `task_node` waited for the reply of the place server inside a subscription callback, which blocked it for good after the first `go to` command. The place lookup and the navigation goal now use callbacks. `CANCEL_NAV` could not be reached and is now handled, and the node reports how a goal ended.
 - `place_server` accepts spoken names with spaces, such as "living room" for `living_room`.
+- `asr_node` can be limited to a list of phrases, and `intent_node` drops a leading article.
 - `h0_house_world` and `h6_voice_cmd` were not registered with ROS after a build, and one launch file of `h1_mvp` was not installed.
 - The nodes exit quietly on Ctrl+C.
 - `tools/` and this README were added.
