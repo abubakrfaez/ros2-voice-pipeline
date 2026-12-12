@@ -47,7 +47,9 @@ class PlaceServer(Node):
         self.get_logger().info(f'frame_id={self._frame_id}')
 
     def handle_get_place_pose(self, request, response):
-        name = request.name.strip()
+        # A spoken name arrives with spaces ("living room"); the keys in
+        # places.yaml use underscores (living_room).
+        name = request.name.strip().lower().replace(' ', '_')
         if name not in self._places:
             response.ok = False
             response.message = f'place "{name}" not found'

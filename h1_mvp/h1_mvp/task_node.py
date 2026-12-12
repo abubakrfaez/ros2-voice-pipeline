@@ -2,9 +2,9 @@ import rclpy
 from rclpy.node import Node
 from std_msgs.msg import String
 
+from action_msgs.msg import GoalStatus
 from rclpy.action import ActionClient
 from nav2_msgs.action import NavigateToPose
-from geometry_msgs.msg import PoseStamped
 from h3_msgs.srv import GetPlacePose
 
 IDLE = 'IDLE'
@@ -67,6 +67,10 @@ class TaskNode(Node):
             self.emit('IDLE')
             return
 
+        if up == 'CANCEL_NAV':
+            self.cancel_nav()
+            return
+
         # تحليل الأوامر المركّبة
         if ':' in data:
             action, payload = data.split(':', 1)
@@ -91,41 +95,62 @@ class TaskNode(Node):
                     self.emit('ERROR: place_server unavailable')
                     return
 
-                # استعلام المكان
+                # The reply is handled in a callback. Waiting for it here,
+                # inside a callback, would block the executor, and the reply
+                # could then never be processed.
                 req = GetPlacePose.Request()
                 req.name = payload
                 future = self.cli_place.call_async(req)
-                rclpy.spin_until_future_complete(self, future)
-                res = future.result()
-                if not res or not res.ok:
-                    self.emit(f'ERROR: place not found {payload}')
-                    return
-
-                pose = res.pose
-                goal = NavigateToPose.Goal()
-                goal.pose = pose
-
-                # إرسال الهدف إلى Nav2 إن وجد
-                if not self.nav_client.wait_for_server(timeout_sec=1.0):
-                    self.emit('NAV_SERVER_UNAVAILABLE')
-                    return
-
-                send_future = self.nav_client.send_goal_async(goal)
-                rclpy.spin_until_future_complete(self, send_future)
-                self.current_nav_goal = send_future.result()
-                self.emit(f'NAV_STARTED place={payload}')
-                return
-
-            if action == 'CANCEL_NAV':
-                if self.current_nav_goal:
-                    self.nav_client._client.cancel_all_goals()
-                    self.emit('NAV_CANCELED by user')
-                    self.current_nav_goal = None
-                else:
-                    self.emit('NAV_CANCEL_IGNORED no active goal')
+                future.add_done_callback(lambda f, place=payload: self.on_place_pose(f, place))
                 return
 
         self.emit(f'IGNORED intent="{data}"')
+
+    # ------------------------------------------------------
+
+    def on_place_pose(self, future, place: str):
+        res = future.result()
+        if not res or not res.ok:
+            self.emit(f'ERROR: place not found {place}')
+            return
+
+        goal = NavigateToPose.Goal()
+        goal.pose = res.pose
+
+        # إرسال الهدف إلى Nav2 إن وجد
+        if not self.nav_client.wait_for_server(timeout_sec=1.0):
+            self.emit('NAV_SERVER_UNAVAILABLE')
+            return
+
+        send_future = self.nav_client.send_goal_async(goal)
+        send_future.add_done_callback(lambda f, place=place: self.on_goal_response(f, place))
+
+    def on_goal_response(self, future, place: str):
+        goal_handle = future.result()
+        if goal_handle is None or not goal_handle.accepted:
+            self.emit(f'NAV_REJECTED place={place}')
+            return
+        self.current_nav_goal = goal_handle
+        self.emit(f'NAV_STARTED place={place}')
+        result_future = goal_handle.get_result_async()
+        result_future.add_done_callback(lambda f, place=place: self.on_nav_result(f, place))
+
+    def on_nav_result(self, future, place: str):
+        status = future.result().status
+        self.current_nav_goal = None
+        if status == GoalStatus.STATUS_SUCCEEDED:
+            self.emit(f'NAV_SUCCEEDED place={place}')
+        elif status == GoalStatus.STATUS_CANCELED:
+            self.emit(f'NAV_CANCELED place={place}')
+        else:
+            self.emit(f'NAV_FAILED place={place} status={status}')
+
+    def cancel_nav(self):
+        if self.current_nav_goal is None:
+            self.emit('NAV_CANCEL_IGNORED no active goal')
+            return
+        self.current_nav_goal.cancel_goal_async()
+        self.emit('NAV_CANCEL_REQUESTED by user')
 
     # ------------------------------------------------------
 
@@ -144,11 +169,13 @@ class TaskNode(Node):
 def main():
     rclpy.init()
     node = TaskNode()
-    rclpy.spin(node)
+    try:
+        rclpy.spin(node)
+    except KeyboardInterrupt:
+        pass
     node.destroy_node()
     rclpy.shutdown()
 
 
 if __name__ == '__main__':
     main()
-
