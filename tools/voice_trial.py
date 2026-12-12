@@ -3,7 +3,7 @@
 of them the pipeline carried out.
 
 Started by tools/run_voice_demo.sh --trial, which also starts the nodes.
-In a terminal it waits for Enter before the first command.
+The first command appears after a countdown of ten seconds. No key is needed.
 
 For each command it prints the words to say and then waits up to eight
 seconds for the speech node to hear them. If the intent node makes the right
@@ -17,7 +17,6 @@ given with --out.
 import argparse
 import json
 import os
-import select
 import sys
 import time
 
@@ -25,6 +24,7 @@ import rclpy
 from rclpy.node import Node
 from std_msgs.msg import String
 
+START_DELAY = 10      # seconds between the instructions and the first command
 HEAR_WINDOW = 8.0     # seconds to be heard after the prompt
 FINISH_WINDOW = 12.0  # seconds for the task to finish once the command was understood
 QUIET = 1.5           # seconds without a speech result before the next prompt
@@ -121,11 +121,11 @@ def main():
 
     say('Voice trial: %d commands, one at a time.' % len(commands))
     say('Say each command once, right after it appears. There are %d seconds for each.' % HEAR_WINDOW)
-    if sys.stdin.isatty():
-        say('Press Enter when you are ready for the first command.')
-        while not select.select([sys.stdin], [], [], 0.1)[0]:
-            rclpy.spin_once(n, timeout_sec=0)
-        sys.stdin.readline()
+    say('The first command appears in %d seconds.' % START_DELAY)
+    for left in range(START_DELAY, 0, -1):
+        if left <= 3:
+            print('  %d' % left, flush=True)
+        n.wait(lambda: False, 1.0)
     say()
     rows = []
     for i, command in enumerate(commands, 1):

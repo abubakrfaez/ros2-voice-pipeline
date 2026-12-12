@@ -15,4 +15,12 @@ source "/opt/ros/${ROS_DISTRO:-humble}/setup.bash"
 source "$WS/install/setup.bash"
 export ROS_LOCALHOST_ONLY=1
 
+# Two demos at once would answer every command twice.
+NODES="$(ros2 node list --no-daemon --spin-time 2 2> /dev/null || true)"
+if grep -q -x -E "/(asr_node|intent_node|task_node|house_sim)" <<< "$NODES"; then
+    echo "Another demo of this pipeline is already running. Stop it first:"
+    echo "Ctrl+C in its terminal, or close the window of the house simulator."
+    exit 1
+fi
+
 exec ros2 launch h5_house_sim house_demo.launch.py "$@"

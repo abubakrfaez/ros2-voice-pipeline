@@ -94,7 +94,7 @@ python3 h5_house_sim/run_without_ros.py
 
 A window opens with the house seen from above and the robot at the charging station. Type `go to kitchen` in the window and press Enter, and the robot drives there. The other places are `living room`, `bathroom` and `charging station`. The window, the floor plan, the path planner and the robot are those of the ROS node. The command is read by the simulator itself, in place of the intent node, the task node and the place server, so only `go to <place>` is understood here. `--speed 2` lets the robot move twice as fast.
 
-Everything below needs ROS 2 and the workspace built, and the commands are given from the folder of the workspace.
+Everything below needs ROS 2 and the workspace built, and the commands are given from the folder of the workspace. Run one demo at a time. Two at once would answer every command twice, so the demo scripts refuse to start while another one is running.
 
 **Without a microphone or a camera.** This starts the intent, vision and task nodes, the place server and a stand-in navigation server, sends typed commands and checks the answers:
 
@@ -160,7 +160,7 @@ Navigation is the house simulator: the robot moves in its window. Closing the wi
    41.2 s  task    NAV_SUCCEEDED place=bathroom
 ```
 
-**Counted trial.** With `--trial` the same script shows the eleven commands one at a time, gives eight seconds for each, and ends with a line such as `RESULT: 11 of 11 spoken commands were carried out`. A command counts when its task ends in a `FOUND` or `NAV_SUCCEEDED` event. The result and the node logs are saved in `voice_trials/` in the workspace. With `--record` the microphone is recorded there as well, as `trial.wav`:
+**Counted trial.** With `--trial` the same script counts down ten seconds, then shows the eleven commands one at a time, gives eight seconds for each, and ends with a line such as `RESULT: 11 of 11 spoken commands were carried out`. A command counts when its task ends in a `FOUND` or `NAV_SUCCEEDED` event. The result and the node logs are saved in `voice_trials/` in the workspace. With `--record` the microphone is recorded there as well, as `trial.wav`:
 
 ```bash
 bash src/ros2-voice-pipeline/tools/run_voice_demo.sh --trial
@@ -204,6 +204,7 @@ Run on 12 December 2026 on Ubuntu 22.04.5, ROS 2 Humble, Python 3.10.12, Gazebo 
 | Whole chain from sound | The 78 command recordings were played into a virtual sound device that `asr_node` recorded from, with the list of the demo script. In one run all 78 ended in a `FOUND` or `NAV_SUCCEEDED` event, and in a second run 77 did: "find the cup" in one voice was heard as "find book cup". With a list of the single words, 64 did. With no list, 5 of the 13 recordings of one voice did in one run and 3 in a second |
 | Counted trial, synthetic speech | `run_voice_demo.sh --trial`, with the eleven commands played in one eSpeak NG voice into the virtual sound device, reported 11 of 11. With one command left out, two replaced by other commands and one played late, it reported 7 of 11 |
 | Voice with the simulator | `run_voice_demo.sh --sim`, with the window drawn off screen and "go to kitchen" and "go to bathroom" played as synthetic speech into the virtual sound device. Both ended in `NAV_SUCCEEDED` after the robot of the simulator had driven there, 1.84 m and 6.60 m. The demo ended when the simulator ended, and in a second run on Ctrl+C |
+| Two demos at once | With the house demo running, `run_voice_demo.sh`, alone and with `--sim` or `--trial`, and a second `run_house_demo.sh` each refused to start. With the voice demo running, `run_house_demo.sh` and a second voice demo refused as well |
 | Speech output | `tts_node` spoke a sentence sent on `/tts/text`, and "Found cup." for `FOUND:cup` on `/task_result`. Both were confirmed by recording the sound output |
 | YOLO adapter | The sample picture `bus.jpg` of Ultralytics was published at 2 Hz. The node reported a bus (0.87), four persons (0.86 to 0.33) and a false skateboard (0.25). "find bus" and "find person" ended with `FOUND`, and "find cup" did not |
 | House world | Starts in Gazebo without a window (`gui:=false`) with its 18 models and the ground plane |
