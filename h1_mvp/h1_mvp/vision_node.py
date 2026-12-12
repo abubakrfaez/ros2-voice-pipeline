@@ -35,7 +35,10 @@ class VisionNode(Node):
 def main():
     rclpy.init()
     node = VisionNode()
-    rclpy.spin(node)
+    try:
+        rclpy.spin(node)
+    except KeyboardInterrupt:
+        pass
     node.destroy_node()
     rclpy.try_shutdown()
 

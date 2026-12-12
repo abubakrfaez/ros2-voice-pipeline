@@ -84,7 +84,10 @@ class PlaceServer(Node):
 def main():
     rclpy.init()
     node = PlaceServer()
-    rclpy.spin(node)
+    try:
+        rclpy.spin(node)
+    except KeyboardInterrupt:
+        pass
     node.destroy_node()
     rclpy.try_shutdown()
 
