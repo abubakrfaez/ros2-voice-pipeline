@@ -9,12 +9,13 @@ A ROS 2 Humble workspace that turns a spoken command into a robot task. A speech
 The code dates from November 2025. It is a minimum viable pipeline, not a finished robot application. [What was tested](#what-was-tested) says exactly what has been run, and [Known limitations](#known-limitations) says what is missing.
 
 ```text
-microphone -> asr_node (Vosk) ---/asr/text---+
-typed text ---------------------/commands----+-> intent_node --/intent_slot--> task_node --/task_event-->
+microphone -> asr_node (Vosk) --/asr/text--+
+typed text -------------------/commands----+-> intent_node --/intent_slot--> task_node
 
 camera image -> yolo_adapter_node (YOLOv8) --+
 vision_node (scripted stand-in) -------------+--/detections--> task_node
 
+task_node --/task_event-->
 task_node --get_place_pose (service)----> place_server
 task_node --navigate_to_pose (action)---> Nav2
 ```
